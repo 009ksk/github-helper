@@ -41,6 +41,27 @@ GitHub 上の HTML ファイルページに「Preview」ボタンを追加し、
 2. 「デベロッパーモード」を ON
 3. 「パッケージ化されていない拡張機能を読み込む」でこのフォルダを選択
 
+ビルドは不要。ソースを編集したら、拡張機能カードの 🔄 と対象ページの再読み込みで反映される。
+
+## テスト
+
+```
+npm install   # jsdom（テスト時のみ必要）
+npm test
+```
+
+jsdom 上に GitHub のページを再現し、`manifest.json` に書かれた順で content script を
+読み込んで動かす。ネットワークは差し替えるが、取得処理は実際の
+`src/background/fetch.js` をそのまま呼ぶ。
+
+- `test/blob-page.test.mjs` — ボタン生成、相対 / ルート相対パスの解決、private リポジトリ、取得漏れの警告
+- `test/diff-page.test.mjs` — 差分ページのファイル検出と挿入位置、重複防止
+- `test/head-ref.test.mjs` — PR の head ref をどこから取るか、失敗時のエラー内容
+- `test/helpers/fixtures.mjs` — 実際の GitHub から採取した DOM 構造（架空のリポジトリ名に置換済み）
+
+GitHub の UI が変わってボタンが出なくなったときは、壊れたページの DOM を
+`fixtures.mjs` に追加してから直すと再発を防ぎやすい。
+
 ## ファイル構成
 
 ```
@@ -67,6 +88,7 @@ src/
   viewer/          プレビューを表示する拡張機能ページ
     viewer.html / viewer.js    ペイロードを受け取り sandbox に渡す
     sandbox.html / sandbox.js  一意なオリジンで実際に HTML を描画する
+test/              jsdom 上で content script を動かす回帰テスト
 ```
 
 content script は同じ isolated world で順に実行されるため、トップレベルの
@@ -74,7 +96,9 @@ content script は同じ isolated world で順に実行されるため、トッ�
 にぶら下げて共有している。参照は呼び出し時に解決されるので、読み込み順の制約は
 **`main.js` を最後に置くこと**だけ。
 
-background は ESM（`"type": "module"`）なので `import` / `export` で分割している。
+background は ESM（manifest の `"type": "module"`）なので `import` / `export` で分割している。
+`src/background/package.json` はテストを Node で走らせるときに ESM と認識させるためだけの
+ファイルで、拡張機能の動作には関与しない。
 
 ## 取得先 URL の決め方
 

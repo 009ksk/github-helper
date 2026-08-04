@@ -1,0 +1,15 @@
+{
+  "name": "github-html-direct-preview",
+  "version": "2.1.0",
+  "private": true,
+  "description": "GitHub 上の HTML ファイルをブラウザでレンダリング表示する Chrome 拡張機能（Manifest V3）",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
