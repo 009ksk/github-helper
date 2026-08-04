@@ -104,7 +104,7 @@ base ブランチも同じ形で並ぶので、head を先に試すよう順序�
 実際にどの URL で取得できたかは Console に出る。
 
 ```
-[GitHub HTML Direct Preview] 取得成功: https://github.com/…/raw/docs/…/検討中/….html
+[GitHub HTML Direct Preview] 取得成功: https://github.com/{owner}/{repo}/raw/{branch}/docs/index.html
 ```
 
 ## 仕組み
