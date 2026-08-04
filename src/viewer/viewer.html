@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>HTML Preview</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ghp-fg: #1f2328;
+        --ghp-bg: #ffffff;
+        --ghp-muted: #59636e;
+        --ghp-border: #d1d9e0;
+        --ghp-warn-bg: #fff8c5;
+        --ghp-warn-fg: #4a3c00;
+        --ghp-warn-border: #d4a72c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ghp-fg: #f0f6fc;
+          --ghp-bg: #0d1117;
+          --ghp-muted: #9198a1;
+          --ghp-border: #3d444d;
+          --ghp-warn-bg: #2d2611;
+          --ghp-warn-fg: #f8e3a1;
+          --ghp-warn-border: #6b5424;
+        }
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        background: var(--ghp-bg);
+        color: var(--ghp-fg);
+        font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
+          Helvetica, Arial, sans-serif;
+      }
+      #ghp-notice {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        background: var(--ghp-warn-bg);
+        color: var(--ghp-warn-fg);
+        border-bottom: 1px solid var(--ghp-warn-border);
+        font-size: 12px;
+      }
+      #ghp-notice.is-visible {
+        display: flex;
+      }
+      #ghp-notice-text {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      #ghp-notice button {
+        flex: none;
+        border: 1px solid var(--ghp-warn-border);
+        background: transparent;
+        color: inherit;
+        border-radius: 6px;
+        padding: 2px 8px;
+        cursor: pointer;
+        font: inherit;
+      }
+      #ghp-status {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        overflow: auto;
+        color: var(--ghp-muted);
+        white-space: pre-wrap;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.7;
+        text-align: left;
+      }
+      #ghp-status.is-hidden {
+        display: none;
+      }
+      #ghp-frame {
+        flex: 1 1 auto;
+        width: 100%;
+        border: 0;
+        display: none;
+        background: #fff;
+      }
+      #ghp-frame.is-visible {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="ghp-notice" role="status">
+      <span id="ghp-notice-text"></span>
+      <button type="button" id="ghp-notice-close">閉じる</button>
+    </div>
+    <div id="ghp-status">読み込み中…</div>
+    <iframe
+      id="ghp-frame"
+      src="sandbox.html"
+      title="HTML preview"
+      allow="fullscreen"
+    ></iframe>
+    <script src="viewer.js"></script>
+  </body>
+</html>

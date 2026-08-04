@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub HTML Direct Preview",
+  "version": "2.1",
+  "description": "GitHubのHTMLファイルページとPRの差分ページにプレビューボタンを追加し、相対パスの CSS / JS / 画像も解決して表示します",
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": [
+    "https://github.com/*",
+    "https://raw.githubusercontent.com/*",
+    "https://media.githubusercontent.com/*",
+    "https://objects.githubusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*"],
+      "run_at": "document_idle",
+      "js": [
+        "src/content/core.js",
+        "src/content/util.js",
+        "src/content/net.js",
+        "src/content/github.js",
+        "src/content/refs.js",
+        "src/content/targets.js",
+        "src/content/fetcher.js",
+        "src/content/rewrite-css.js",
+        "src/content/rewrite-html.js",
+        "src/content/preview.js",
+        "src/content/buttons.js",
+        "src/content/discover.js",
+        "src/content/main.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/viewer/viewer.html",
+        "src/viewer/viewer.js",
+        "src/viewer/sandbox.html",
+        "src/viewer/sandbox.js"
+      ],
+      "matches": ["https://github.com/*"]
+    }
+  ],
+  "sandbox": {
+    "pages": ["src/viewer/sandbox.html"]
+  },
+  "content_security_policy": {
+    "sandbox": "sandbox allow-scripts allow-forms allow-modals allow-popups allow-downloads allow-pointer-lock; script-src 'self' 'unsafe-inline' 'unsafe-eval'; child-src 'self' blob: data:;"
+  }
+}
