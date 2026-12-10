@@ -51,11 +51,11 @@
   const SUCCESS = 'var(--fgColor-success, #1a7f37)';
   const DANGER = 'var(--fgColor-danger, #d1242f)';
 
-  /** octicon check-circle-16 */
+  /** octicon check-circle-fill-16（GitHub が Compact 表示の Approved に使うもの） */
   function checkCircleIcon() {
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('class', 'octicon octicon-check-circle');
+    svg.setAttribute('class', 'octicon octicon-check-circle-fill');
     svg.setAttribute('viewBox', '0 0 16 16');
     svg.setAttribute('width', '16');
     svg.setAttribute('height', '16');
@@ -64,7 +64,7 @@
     const path = document.createElementNS(NS, 'path');
     path.setAttribute(
       'd',
-      'M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm1.5 0a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm10.28-1.72-4.5 4.5a.75.75 0 0 1-1.06 0l-2-2a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l1.47 1.47 3.97-3.97a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z'
+      'M8 16A8 8 0 1 1 8 0a8 8 0 0 1 0 16Zm3.78-9.72a.751.751 0 0 0-.018-1.042.751.751 0 0 0-1.042-.018L6.75 9.19 5.28 7.72a.751.751 0 0 0-1.042.018.751.751 0 0 0-.018 1.042l2 2a.75.75 0 0 0 1.06 0Z'
     );
     svg.append(path);
     return svg;
@@ -79,12 +79,19 @@
     return dot;
   }
 
-  /** GitHub 標準の Changes requested は文字だけなので丸を足す */
-  function decorateChangesRequested(row) {
+  /** GitHub 標準のレビュー判定は文字だけなので丸を足す */
+  function decorateNativeDecision(row) {
     const button = row.querySelector('[data-testid="review-decision-icon"] button');
-    if (!button || !/Changes requested/.test(button.textContent)) return;
-    if (button.parentNode.querySelector('.ghp-review-dot')) return;
-    button.before(createDot(DANGER));
+    if (!button || button.parentNode.querySelector('.ghp-review-dot')) return;
+    if (/Changes requested/.test(button.textContent)) button.before(createDot(DANGER));
+    else if (/Approved/.test(button.textContent)) button.before(createDot(SUCCESS));
+  }
+
+  /** 必須承認ありのリポジトリでは GitHub がレビュー判定を出すので、自前のマークは要らない */
+  function hasNativeDecision(row) {
+    return !!row.querySelector(
+      '[data-testid="review-decision-icon"],[data-testid="review-decision-compact"]'
+    );
   }
 
   function render(row, state) {
@@ -139,8 +146,13 @@
         cachedHref = location.href;
       }
       for (const { row, repo, number } of rows()) {
-        decorateChangesRequested(row);
-        stateOf(repo, number).then((state) => render(row, state));
+        decorateNativeDecision(row);
+        if (hasNativeDecision(row)) {
+          // 一覧の描画直後は判定が無く、自前のマークを付けた後で GitHub の判定が出ることがある
+          render(row, null);
+          continue;
+        }
+        stateOf(repo, number).then((state) => render(row, hasNativeDecision(row) ? null : state));
       }
     },
   });

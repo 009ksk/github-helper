@@ -80,7 +80,7 @@ test('Compact: 承認済みの PR はレビュー列の「—」をマークに�
   assert.equal(cell.style.fontSize, '0px', '「—」は見えなくすること');
   assert.notEqual(mark.style.fontSize, '0px');
   assert.match(mark.style.color, /success/, 'GitHub の成功色を使うこと');
-  assert.ok(mark.querySelector('svg.octicon-check-circle'), 'GitHub と同じ check-circle アイコンを使うこと');
+  assert.ok(mark.querySelector('svg.octicon-check-circle-fill'), 'GitHub と同じ check-circle-fill アイコンを使うこと');
 });
 
 test('Comfortable: Approved の文字の左に緑の丸を付ける', async () => {
@@ -217,4 +217,36 @@ test('表示密度を切り替えて行の要素が使い回されても、新�
   const cell = document.querySelector('[class*="metadataReview"]');
   assert.ok(cell.querySelector('.ghp-review-mark'), 'Compact のレビュー列にマークが付くこと');
   assert.equal(document.querySelectorAll('.ghp-review-mark').length, 1, '古いマークは残さないこと');
+});
+
+test('必須承認ありのリポジトリで GitHub が Approved を出している行は、二重に出さず緑の丸だけ足す', async () => {
+  const { pageFetch } = reviewServer({ 1: fx.reviewRequests('APPROVED'), 2: fx.reviewRequests('APPROVED') });
+  const { document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1, 'Approved'), fx.prRowCompact(2, 'Approved')]),
+    pageFetch,
+  });
+
+  assert.equal(document.querySelectorAll('.ghp-review-mark').length, 0, '自前の Approved は出さないこと');
+  const dot = document.querySelector('[data-testid="review-decision-icon"] .ghp-review-dot');
+  assert.ok(dot, 'GitHub の Approved に丸を足すこと');
+  assert.match(dot.style.color, /success/);
+});
+
+test('GitHub のレビュー判定が後から描画されたら、自前のマークは外す', async () => {
+  const { pageFetch } = reviewServer({ 1: fx.reviewRequests('APPROVED') });
+  const { document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1)]),
+    pageFetch,
+  });
+  assert.ok(document.querySelector('.ghp-review-mark'), '判定が無い間は自前で出す');
+
+  document.querySelector('[data-testid="timestamp-container"]').insertAdjacentHTML(
+    'afterend',
+    '<span data-testid="review-decision-icon"><button><span>Approved</span></button></span>'
+  );
+  await settle();
+
+  assert.equal(document.querySelector('.ghp-review-mark'), null);
 });
