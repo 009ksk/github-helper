@@ -132,3 +132,24 @@ export const reviewRequests = (...states) => ({
     state: `REVIEW_STATE_${state}`,
   })),
 });
+
+/**
+ * 現行の差分ヘッダ（2026-12 採取）。
+ * 「全行を展開」ボタンが data-file-path を持ち、ファイル名の見出しは左から省略するため direction: rtl
+ */
+export const diffHeader2026 = (path = HTML_PATH, ref = HEAD_SHA) => `
+<div class="diffTargetable__jbrCub diff__GZFl4M">
+  <div class="diffHeaderWrapper__INiK1j">
+    <div class="diff-file-header__CV6GPS">
+      <div class="d-flex px-1 flex-items-center overflow-hidden file-path-section__ZYYNNI">
+        <h3 class="file-name__8GKEHg file-name-truncate__1IBLuh" style="direction:rtl">
+          <a class="Link--primary prc-Link-Link-9ZwDx" href="#diff-abc"><code>${path}</code></a>
+        </h3>
+        <button class="prc-Button-ButtonBase-9n-Xk ml-2" aria-label="Copy file name to clipboard"><svg class="octicon octicon-copy"></svg></button>
+        <button class="prc-Button-ButtonBase-9n-Xk js-expand-all-difflines-button"
+                aria-label="Expand all lines: ${path}" data-file-path="${path}"><svg class="octicon octicon-unfold"></svg></button>
+      </div>
+      <a class="mx-1 prc-Link-Link-9ZwDx" href="/${OWNER}/${REPO}/blob/${ref}/${path.split('/').map(encodeURIComponent).join('/')}"><svg></svg></a>
+    </div>
+  </div>
+</div>`;

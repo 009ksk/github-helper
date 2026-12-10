@@ -78,8 +78,10 @@
     }
 
     await sandboxReady;
-    frame.contentWindow.postMessage({ type: 'ghp:render', html: payload.html }, '*');
+    // 表示前に描画させると window.innerWidth が 0 になり、キャンバスなどが潰れる
     status.classList.add('is-hidden');
     frame.classList.add('is-visible');
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    frame.contentWindow.postMessage({ type: 'ghp:render', html: payload.html }, '*');
   })();
 })();

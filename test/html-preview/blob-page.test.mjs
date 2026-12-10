@@ -136,3 +136,28 @@ test('プレビューを OFF にしたらボタンを出さない', async () => 
   });
   assert.equal(document.getElementById('ghp-preview-btn'), null);
 });
+
+test('defer 付きのスクリプトはインライン化すると defer が効かないので、body の末尾に移す', async () => {
+  const root = fx.rawRoot('main');
+  const files = {
+    [fx.HTML_PATH]: `<html><head>
+      <script src="a.js" defer></script><script src="b.js" defer></script>
+      </head><body><img id="target"></body></html>`,
+    '資料/a.js': 'window.order = ["a"];',
+    '資料/b.js': 'window.order.push("b");',
+  };
+
+  const { window, document, state } = await loadPage({
+    url: blobUrl('main', fx.HTML_PATH),
+    body: fx.blobToolbar(),
+    fetchImpl: serveFiles(root, files),
+  });
+  await click(window, document.getElementById('ghp-preview-btn'));
+
+  const html = state.payload.html;
+  const target = html.indexOf('id="target"');
+  const a = html.indexOf('window.order = ["a"]');
+  const b = html.indexOf('window.order.push("b")');
+  assert.ok(target < a && a < b, '本文より後ろに、元の順番のまま並ぶこと');
+  assert.doesNotMatch(html, /<head>[\s\S]*window\.order[\s\S]*<\/head>/, 'head には残さないこと');
+});

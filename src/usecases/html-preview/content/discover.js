@@ -36,6 +36,8 @@
   /** 属性からパスを持つ差分ブロック（旧 UI / copilot-diff-entry） */
   function fromPathAttributes(add) {
     for (const el of document.querySelectorAll(BLOCK_SELECTOR)) {
+      // 「全行を展開」ボタンなども data-file-path を持つ。ボタンを枠とみなすと中に差し込んでしまう
+      if (el.matches('button,a')) continue;
       add(PATH_ATTRS.map((a) => el.getAttribute(a)).find(Boolean), el, null);
     }
   }
@@ -187,6 +189,11 @@
           (el) => el.getAttribute('title') === path
         ) ||
         block.querySelector('.file-info a,[class*="file-header"] a[href^="#diff"]');
+      // 見出しはファイル名を左から省略するため direction: rtl で、中に入れると名前の左に出る
+      const heading = label?.closest('h1,h2,h3,h4,h5,h6');
+      if (heading && block.contains(heading)) {
+        return { parent: heading.parentNode, before: heading.nextSibling };
+      }
       if (label && label.parentNode) return { parent: label.parentNode, before: label.nextSibling };
 
       const header = block.querySelector('[class*="file-header"],[class*="FileHeader"]');

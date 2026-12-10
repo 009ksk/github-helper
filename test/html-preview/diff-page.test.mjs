@@ -92,3 +92,19 @@ test('差分ページ以外では何も差し込まない', async () => {
   });
   assert.equal(buttons(document).length, 0);
 });
+
+test('Changes タブ（2026-12）: data-file-path を持つボタンの中には入れず、ファイル名の見出しの直後に置く', async () => {
+  const { document } = await loadPage({
+    url: CHANGES_URL,
+    body: fx.fileTree() + fx.diffHeader2026(),
+  });
+
+  const found = buttons(document);
+  assert.equal(found.length, 1, 'ボタンは 1 つだけ');
+  assert.equal(found[0].parentElement.closest('button'), null, 'ボタンの中に入れないこと');
+  assert.equal(
+    found[0].previousElementSibling?.tagName,
+    'H3',
+    '見出しは direction: rtl なので、中ではなく直後に置くこと'
+  );
+});

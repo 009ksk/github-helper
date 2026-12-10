@@ -83,7 +83,10 @@
    * 実行されない。CORS が許可されている CDN は取得して埋め込む。
    */
   function collectScriptTasks(doc, baseUrl, fetcher, tasks) {
+    /** インライン化した defer スクリプト。取得は並列なので、文書順の枠を先に確保する */
+    const deferred = [];
     doc.querySelectorAll('script[src]').forEach((script) => {
+      const slot = script.defer && script.type !== 'module' ? deferred.push(null) - 1 : -1;
       tasks.push(async () => {
         const ref = script.getAttribute('src');
         if (!GHP.util.isInlinable(ref)) return;
@@ -103,8 +106,19 @@
         }
         inline.textContent = value;
         script.replaceWith(inline);
+        if (slot >= 0) deferred[slot] = inline;
       });
     });
+    return deferred;
+  }
+
+  /** インラインの <script> では defer が効かないので、本文を読み終えた位置（body の末尾）へ移す */
+  function moveDeferredToEnd(doc, deferred) {
+    for (const script of deferred) {
+      if (!script) continue;
+      script.removeAttribute('defer');
+      (doc.body || doc.documentElement).append(script);
+    }
   }
 
   /** 画像・動画・フォントなどを data URL にする */
@@ -153,10 +167,11 @@
 
     const tasks = [];
     collectStylesheetTasks(doc, baseUrl, fetcher, tasks);
-    collectScriptTasks(doc, baseUrl, fetcher, tasks);
+    const deferred = collectScriptTasks(doc, baseUrl, fetcher, tasks);
     collectAssetTasks(doc, baseUrl, fetcher, tasks);
     absolutizeLinks(doc, baseUrl, fetcher);
 
     await GHP.util.runLimited(tasks, GHP.FETCH_CONCURRENCY);
+    moveDeferredToEnd(doc, deferred);
   };
 })();
