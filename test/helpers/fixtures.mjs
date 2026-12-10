@@ -97,3 +97,38 @@ export const blobToolbar = () => `
   </div>
 </div>
 <button id="branch-picker-repos-header-ref-selector">main</button>`;
+
+/** PR 一覧（/pulls）の Comfortable 表示の 1 行。decision は GitHub 標準のレビュー判定の文言 */
+export const prRowComfortable = (number, decision = null) => `
+<li class="listItem__X41oTe listItem__97ykKy">
+  <div class="container__mDVuhO"><h3 class="heading__fzQskI">
+    <a class="titleLink__-u2mid" href="https://github.com/${OWNER}/${REPO}/pull/${number}" data-testid="listitem-title-link"><span>PR ${number}</span></a>
+  </h3></div>
+  <div class="container__W45oI6 description__mZjLFE">
+    <span><span>#${number}</span></span>
+    <span data-testid="timestamp-container"><span class="timestampSeparator__CQkME0">·</span><a data-testid="author-filter-link">octocat</a><span> opened </span><relative-time>Dec 9</relative-time></span>
+    ${decision ? `<span data-testid="review-decision-icon" class="metadataGroup__7ts0Sx"><span aria-hidden="true">·</span><button class="filterLink__OXCGsP"><span class="d-inline-flex flex-items-center gap-1"><span>${decision}</span></span></button></span>` : ''}
+    <span class="inlineChecksBadge__d-XZCQ"><span>·</span><button data-testid="checks-status-badge-button">11/11</button></span>
+  </div>
+</li>`;
+
+/** PR 一覧の Compact 表示の 1 行。レビュー判定は専用の列にアイコンだけで出る */
+export const prRowCompact = (number, decision = null) => `
+<li class="listItem__X41oTe compact___mvP2J listItemCompact__wgJ6ti">
+  <div><h3><a href="https://github.com/${OWNER}/${REPO}/pull/${number}" data-testid="listitem-title-link"><span>PR ${number}</span></a></h3></div>
+  <div class="container__1MF1B1 metadataContainer__732jeT">
+    <div class="metadata__lB1fsH metadataUtility__Lpjwy0">—</div>
+    <div class="metadata__lB1fsH metadataCell__AiHmVv metadataReview__wrMW2J">${decision ? '<span data-testid="review-decision-compact"><svg class="octicon"></svg></span>' : '—'}</div>
+    <div class="metadata__lB1fsH metadataStatus__lWJdNr"><button data-testid="checks-status-badge-button">11/11</button></div>
+  </div>
+</li>`;
+
+export const prList = (rows) => `<div><ul role="list">${rows.join('')}</ul></div>`;
+
+/** page_data/review_requests の応答。states は各レビュアーの最新状態 */
+export const reviewRequests = (...states) => ({
+  completedReviews: states.map((state, i) => ({
+    reviewer: { displayLogin: `reviewer${i}` },
+    state: `REVIEW_STATE_${state}`,
+  })),
+});

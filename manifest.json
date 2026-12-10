@@ -31,6 +31,7 @@
         "src/content/preview.js",
         "src/content/buttons.js",
         "src/content/discover.js",
+        "src/content/pr-list.js",
         "src/content/main.js"
       ]
     }

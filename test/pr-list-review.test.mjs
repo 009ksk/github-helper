@@ -1,0 +1,163 @@
+/**
+ * PR 一覧の承認マーク。
+ *
+ * 必須承認数 0 のリポジトリでは GitHub が一覧に Approved を出さないため、
+ * PR ごとの page_data/review_requests からレビュー状態を取って補う。
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { loadPage, notFound, settle } from './helpers/harness.mjs';
+import * as fx from './helpers/fixtures.mjs';
+
+const LIST_URL = `https://github.com/${fx.OWNER}/${fx.REPO}/pulls`;
+
+const jsonResponse = (data) => ({
+  ok: true,
+  status: 200,
+  headers: { get: () => 'application/json' },
+  json: async () => data,
+});
+
+/** PR 番号ごとのレビュー状態を返す window.fetch。呼ばれた URL を calls に積む */
+function reviewServer(byNumber) {
+  const calls = [];
+  const pageFetch = (url) => {
+    calls.push(url);
+    const m = url.match(/\/pull\/(\d+)\/page_data\/review_requests$/);
+    const data = m && byNumber[m[1]];
+    return data ? jsonResponse(data) : notFound();
+  };
+  return { calls, pageFetch };
+}
+
+test('Comfortable: 承認済みの PR に Approved を出す', async () => {
+  const { pageFetch } = reviewServer({ 1: fx.reviewRequests('APPROVED') });
+  const { document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1)]),
+    pageFetch,
+  });
+
+  const mark = document.querySelector('.ghp-review-mark');
+  assert.ok(mark, 'マークが差し込まれること');
+  assert.equal(mark.dataset.state, 'approved');
+  assert.match(mark.textContent, /Approved/);
+  assert.equal(
+    mark.previousElementSibling?.dataset.testid,
+    'timestamp-container',
+    'GitHub 標準のレビュー判定と同じ位置（作成者の直後）に出ること'
+  );
+});
+
+test('Changes requested を含む PR や未レビューの PR には Approved を出さない', async () => {
+  const { pageFetch } = reviewServer({
+    1: fx.reviewRequests('APPROVED', 'CHANGES_REQUESTED'),
+    2: fx.reviewRequests('COMMENTED'),
+  });
+  const { document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1, 'Changes requested'), fx.prRowComfortable(2)]),
+    pageFetch,
+  });
+
+  assert.equal(document.querySelector('.ghp-review-mark[data-state="approved"]'), null);
+});
+
+test('Compact: 承認済みの PR はレビュー列の「—」をマークに置き換える', async () => {
+  const { pageFetch } = reviewServer({ 1: fx.reviewRequests('APPROVED') });
+  const { document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowCompact(1)]),
+    pageFetch,
+  });
+
+  const cell = document.querySelector('[class*="metadataReview"]');
+  const mark = cell.querySelector('.ghp-review-mark');
+  assert.ok(mark, 'レビュー列に差し込まれること');
+  assert.equal(mark.dataset.state, 'approved');
+  // React 管理のテキストノードは消さず、セルの文字サイズで隠す
+  assert.equal(cell.style.fontSize, '0px', '「—」は見えなくすること');
+  assert.notEqual(mark.style.fontSize, '0px');
+  assert.match(mark.style.color, /success/, 'GitHub の成功色を使うこと');
+  assert.ok(mark.querySelector('svg.octicon-check-circle'), 'GitHub と同じ check-circle アイコンを使うこと');
+});
+
+test('Comfortable: Approved の文字の左に緑の丸を付ける', async () => {
+  const { pageFetch } = reviewServer({ 1: fx.reviewRequests('APPROVED') });
+  const { document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1)]),
+    pageFetch,
+  });
+
+  const dot = document.querySelector('.ghp-review-mark .ghp-review-dot');
+  assert.ok(dot, '丸が付くこと');
+  assert.match(dot.style.color, /success/, 'GitHub の成功色を使うこと');
+  assert.ok(
+    dot.compareDocumentPosition(document.querySelector('.ghp-review-mark').lastChild) &
+      dot.DOCUMENT_POSITION_FOLLOWING,
+    '丸は文字の左に置くこと'
+  );
+});
+
+test('Comfortable: GitHub 標準の Changes requested の文字の左に赤い丸を付ける', async () => {
+  const { document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1, 'Changes requested')]),
+  });
+
+  const decision = document.querySelector('[data-testid="review-decision-icon"]');
+  const dot = decision.querySelector('.ghp-review-dot');
+  assert.ok(dot, '丸が付くこと');
+  assert.match(dot.style.color, /danger/, 'GitHub の危険色を使うこと');
+  assert.ok(
+    dot.compareDocumentPosition(decision.querySelector('button')) & dot.DOCUMENT_POSITION_FOLLOWING,
+    '丸は文字の左に置くこと'
+  );
+});
+
+test('再描画で何度走っても、同じ PR は 1 回しか取得せずマークも 1 つ', async () => {
+  const { calls, pageFetch } = reviewServer({ 1: fx.reviewRequests('APPROVED') });
+  const { document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1)]),
+    pageFetch,
+  });
+
+  document.body.append(document.createElement('div'));
+  await settle();
+
+  assert.equal(calls.length, 1);
+  assert.equal(document.querySelectorAll('.ghp-review-mark').length, 1);
+});
+
+test('PR 一覧以外のページではレビュー状態を取りに行かない', async () => {
+  const { calls, pageFetch } = reviewServer({ 1: fx.reviewRequests('APPROVED') });
+  await loadPage({
+    url: `https://github.com/${fx.OWNER}/${fx.REPO}/pull/1`,
+    body: fx.prList([fx.prRowComfortable(1)]),
+    pageFetch,
+  });
+
+  assert.equal(calls.length, 0);
+});
+
+test('SPA 遷移で一覧に戻ったら取り直し、その間に付いた承認を反映する', async () => {
+  const reviews = { 1: fx.reviewRequests('COMMENTED') };
+  const { calls, pageFetch } = reviewServer(reviews);
+  const { window, document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1)]),
+    pageFetch,
+  });
+  assert.equal(document.querySelector('.ghp-review-mark'), null);
+
+  reviews[1] = fx.reviewRequests('APPROVED');
+  window.history.pushState({}, '', `${LIST_URL}?q=is%3Aopen`);
+  document.body.append(document.createElement('div'));
+  await settle();
+
+  assert.equal(calls.length, 2);
+  assert.ok(document.querySelector('.ghp-review-mark[data-state="approved"]'));
+});

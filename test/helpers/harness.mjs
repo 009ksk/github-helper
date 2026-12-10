@@ -53,11 +53,12 @@ export function serveFiles(root, files) {
 /**
  * content script を読み込んだページを 1 つ作る。
  *
- * @param {{url: string, body: string, fetchImpl?: (url: string) => object}} options
+ * @param {{url: string, body: string, fetchImpl?: (url: string) => object, pageFetch?: (url: string, options?: object) => object}} options
+ *   pageFetch は content script が background を通さず直接呼ぶ window.fetch
  * @returns {Promise<{window, document, tried: [string, string][], state: {payload: ?object}}>}
  *   tried には [URL, credentials] が取得順に入る
  */
-export async function loadPage({ url, body, fetchImpl }) {
+export async function loadPage({ url, body, fetchImpl, pageFetch }) {
   const tried = [];
   const dom = new JSDOM(`<!DOCTYPE html><body>${body}</body>`, {
     url,
@@ -86,6 +87,8 @@ export async function loadPage({ url, body, fetchImpl }) {
       },
     },
   };
+  window.fetch = async (target, options) =>
+    pageFetch ? pageFetch(String(target), options) : notFound();
   window.open = () => ({});
   window.alert = () => {};
   if (!window.crypto.randomUUID) window.crypto.randomUUID = () => 'test-uuid';

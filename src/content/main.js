@@ -64,6 +64,7 @@
       try {
         addBlobButton();
         addDiffButtons();
+        GHP.prList.update();
       } catch (err) {
         GHP.log.error(err);
       }
