@@ -10,4 +10,9 @@
       chrome.storage.sync.set({ [input.name]: input.checked });
     });
   }
+
+  document.querySelector('[data-action="help"]').addEventListener('click', (event) => {
+    event.preventDefault();
+    chrome.runtime.openOptionsPage();
+  });
 })();

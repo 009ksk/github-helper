@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>GitHub Helper の使い方</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1f2328;
+      --muted: #59636e;
+      --border: #d1d9e0;
+      --subtle: #f6f8fa;
+      --accent: #0969da;
+      --success: #1a7f37;
+      --danger: #d1242f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --fg: #f0f6fc;
+        --muted: #9198a1;
+        --border: #3d444d;
+        --subtle: #151b23;
+        --accent: #4493f8;
+        --success: #3fb950;
+        --danger: #f85149;
+      }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", sans-serif;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 24px; margin: 0 0 4px; }
+    .lead { color: var(--muted); margin: 0 0 24px; }
+    section {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 20px 16px;
+      margin-bottom: 20px;
+    }
+    h2 { font-size: 18px; margin: 16px 0 8px; }
+    h3 { font-size: 14px; margin: 16px 0 4px; }
+    p, ul { margin: 4px 0; }
+    ul { padding-left: 20px; }
+    table { border-collapse: collapse; width: 100%; margin: 4px 0; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--subtle); font-weight: 600; white-space: nowrap; }
+    code { background: var(--subtle); border-radius: 4px; padding: 1px 5px; font-size: 12px; }
+    .ok { color: var(--success); }
+    .ng { color: var(--danger); }
+    .note { color: var(--muted); font-size: 13px; }
+    figure { margin: 8px 0 12px; }
+    figure img {
+      display: block;
+      max-width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    figcaption { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>GitHub Helper の使い方</h1>
+    <p class="lead">GitHub の画面に便利な表示を足す拡張機能です。機能ごとに、ツールバーのアイコンから ON/OFF を切り替えられます。</p>
+
+    <section>
+      <h2>HTML プレビュー</h2>
+      <p>GitHub 上の HTML ファイルを、ブラウザで表示したときの見た目のまま確認できます。</p>
+
+      <h3>どこに出るか</h3>
+      <table>
+        <tr><th>ファイル表示</th><td>Raw の右にあるアイコン群の末尾に、青い 👁 ボタン</td></tr>
+        <tr><th>PR の差分</th><td>Changes / Files changed タブで、HTML ファイルの行（ファイルツリーか差分ヘッダ）</td></tr>
+        <tr><th>コミット・比較</th><td>差分に出てくる HTML ファイルの差分ヘッダ</td></tr>
+      </table>
+      <figure>
+        <img src="images/blob-button.png" alt="ファイル表示ページのツールバー。ダウンロードの右に青い目のアイコンのボタンがある">
+        <figcaption>ファイル表示ページ（赤枠がプレビューボタン）</figcaption>
+      </figure>
+      <figure>
+        <img src="images/diff-button.png" alt="PR の Changes タブ。左のファイルツリーの HTML ファイルの行末に青い目のアイコンのボタンがある">
+        <figcaption>PR の Changes タブ（左のファイルツリーの行末）</figcaption>
+      </figure>
+
+      <h3>使い方</h3>
+      <p>ボタンを押すと新しいタブが開き、HTML が表示されます。相対パスで読み込んでいる CSS・JavaScript・画像・フォントも、リポジトリから取ってきて表示します。</p>
+
+      <h3>注意</h3>
+      <ul>
+        <li>プライベートリポジトリも、GitHub にログインしていれば表示できます。</li>
+        <li>PR の差分では、PR の変更後（head）のファイルを表示します。</li>
+        <li>HTML を取得できなかったときは、試した URL をプレビューのタブに表示します。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>PR 一覧の承認マーク</h2>
+      <p>Pull requests の一覧で、承認済みの PR が一目で分かるようにします。必須承認数が 0 のリポジトリでは GitHub が一覧に Approved を出さないので、その代わりに出します。</p>
+
+      <h3>どこに出るか</h3>
+      <table>
+        <tr><th>Comfortable 表示</th><td>作成者の右に <span class="ok">●</span> Approved。GitHub が出す Changes requested には <span class="ng">●</span> を足します</td></tr>
+        <tr><th>Compact 表示</th><td>レビューの列に、GitHub と同じ緑のチェックアイコン</td></tr>
+      </table>
+      <figure>
+        <img src="images/pr-list-comfortable.png" alt="Comfortable 表示の PR 一覧。Changes requested の左に赤い丸、Approved の左に緑の丸が付いている">
+        <figcaption>Comfortable 表示</figcaption>
+      </figure>
+      <figure>
+        <img src="images/pr-list-compact.png" alt="Compact 表示の PR 一覧。レビューの列に Changes requested の赤いアイコンと Approved の緑のチェックアイコンが並ぶ">
+        <figcaption>Compact 表示</figcaption>
+      </figure>
+      <p class="note">画像の PR タイトルとユーザー名はダミーに置き換えています。</p>
+      <p class="note">対象のページ: リポジトリの Pull requests 一覧（<code>/&lt;owner&gt;/&lt;repo&gt;/pulls</code>）</p>
+
+      <h3>どう判定しているか</h3>
+      <ul>
+        <li>レビュアーの最新のレビューに Approve があれば Approved にします。</li>
+        <li>Changes requested が 1 件でもあれば、Approved にはしません。</li>
+        <li>必須承認数が 1 以上のリポジトリでは GitHub 自身が判定を出すので、その文字に色の丸を足すだけにします。</li>
+      </ul>
+
+      <h3>注意</h3>
+      <ul>
+        <li>PR ごとにレビュー状態を取りに行くので、一覧の表示から少し遅れてマークが出ます。</li>
+        <li>レビュー状態は、ページを移るたびに取り直します。PR を承認して一覧に戻れば反映されます。</li>
+        <li>GitHub の画面の内部の仕組みを使っているので、GitHub の画面が変わると出なくなることがあります。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>ON/OFF の切り替え</h2>
+      <p>ツールバーの GitHub Helper のアイコンを押すと、機能ごとのスイッチが出ます。</p>
+      <ul>
+        <li>ON にした機能は、開いているページにすぐ反映されます。</li>
+        <li>OFF にした機能は、すでに出ているボタンやマークがページの再読み込みで消えます。</li>
+        <li>設定は Chrome の同期に保存されます。</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

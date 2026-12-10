@@ -11,9 +11,11 @@ const readText = (relative) => fs.readFileSync(new URL(relative, ROOT), 'utf8');
 
 async function openPopup(saved) {
   const stored = { ...saved };
+  const opened = [];
   const dom = new JSDOM(readText('src/popup/popup.html'), { runScripts: 'outside-only' });
   const { window } = dom;
   window.chrome = {
+    runtime: { openOptionsPage: () => opened.push('options') },
     storage: {
       sync: {
         get: async (defaults) => ({ ...defaults, ...stored }),
@@ -23,7 +25,7 @@ async function openPopup(saved) {
   };
   window.eval(readText('src/popup/popup.js'));
   await settle();
-  return { document: window.document, window, stored };
+  return { document: window.document, window, stored, opened };
 }
 
 test('保存済みの設定をチェックボックスに反映し、切り替えると保存する', async () => {
@@ -39,4 +41,14 @@ test('保存済みの設定をチェックボックスに反映し、切り替�
   await settle();
 
   assert.equal(stored.reviewMarks, true);
+});
+
+test('「使い方」から説明ページ（オプションページ）を開く', async () => {
+  const { document, window, opened } = await openPopup({});
+
+  const link = document.querySelector('a[data-action="help"]');
+  assert.ok(link, '「使い方」リンクがあること');
+  link.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+
+  assert.deepEqual(opened, ['options']);
 });
