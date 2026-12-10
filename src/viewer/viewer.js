@@ -74,7 +74,7 @@
         payload.warnings.slice(0, 3).join(' / ') +
         (payload.warnings.length > 3 ? ' ほか' : '');
       notice.classList.add('is-visible');
-      console.warn('[GitHub HTML Direct Preview]', payload.warnings);
+      console.warn('[GitHub Helper]', payload.warnings);
     }
 
     await sandboxReady;

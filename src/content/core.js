@@ -13,7 +13,7 @@
 
   const GHP = (globalThis.GHP ||= {});
 
-  GHP.EXT_NAME = 'GitHub HTML Direct Preview';
+  GHP.EXT_NAME = 'GitHub Helper';
 
   /** ファイル表示ページに差し込むボタンの id */
   GHP.BTN_ID = 'ghp-preview-btn';

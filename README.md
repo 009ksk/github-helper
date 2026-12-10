@@ -1,4 +1,4 @@
-# GitHub HTML Direct Preview
+# GitHub Helper
 
 GitHub 上の HTML ファイルページに「Preview」ボタンを追加し、そのままブラウザでレンダリング結果を確認できる Chrome 拡張機能（Manifest V3）。
 
@@ -30,7 +30,7 @@ GitHub 上の HTML ファイルページに「Preview」ボタンを追加し、
 と不安定だった。ツリーの行は常に存在し構造も安定しているため、そちらに固定している。
 
 ボタンは GitHub 純正のものと見分けが付くよう **アクセントカラー（青）** で塗ってある。
-ホバーすると「HTML プレビュー / パス / GitHub HTML Direct Preview が追加したボタンです」が出る。
+ホバーすると「HTML プレビュー / パス / GitHub Helper が追加したボタンです」が出る。
 
 差分ヘッダは `index.html`、ファイルツリーは `docs/index.html` のように粒度の違う表記をするため、
 重複判定は「片方がもう片方の末尾になっていれば同一ファイル」とみなしている。
@@ -128,7 +128,7 @@ base ブランチも同じ形で並ぶので、head を先に試すよう順序�
 実際にどの URL で取得できたかは Console に出る。
 
 ```
-[GitHub HTML Direct Preview] 取得成功: https://github.com/{owner}/{repo}/raw/{branch}/docs/index.html
+[GitHub Helper] 取得成功: https://github.com/{owner}/{repo}/raw/{branch}/docs/index.html
 ```
 
 ## 仕組み

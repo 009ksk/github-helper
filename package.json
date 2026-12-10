@@ -1,5 +1,5 @@
 {
-  "name": "github-html-direct-preview",
+  "name": "github-helper",
   "version": "2.1.0",
   "private": true,
   "description": "GitHub 上の HTML ファイルをブラウザでレンダリング表示する Chrome 拡張機能（Manifest V3）",

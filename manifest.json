@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "GitHub HTML Direct Preview",
+  "name": "GitHub Helper",
   "version": "2.1",
   "description": "GitHubのHTMLファイルページとPRの差分ページにプレビューボタンを追加し、相対パスの CSS / JS / 画像も解決して表示します",
   "permissions": ["storage", "unlimitedStorage"],
