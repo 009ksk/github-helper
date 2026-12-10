@@ -11,6 +11,11 @@
   // requestAnimationFrame でまとめて 1 回だけ実行する（無限ループ防止）。
   let scheduled = false;
   function schedule() {
+    // 拡張機能を再読み込みすると、開いていたタブの古いスクリプトは切り離されて API が使えなくなる
+    if (!chrome.runtime?.id) {
+      observer.disconnect();
+      return;
+    }
     if (scheduled) return;
     scheduled = true;
     requestAnimationFrame(() => {
@@ -28,7 +33,8 @@
 
   GHP.settings.load().then(schedule);
   GHP.settings.onChange(schedule);
-  new MutationObserver(schedule).observe(document.documentElement, {
+  const observer = new MutationObserver(schedule);
+  observer.observe(document.documentElement, {
     childList: true,
     subtree: true,
   });

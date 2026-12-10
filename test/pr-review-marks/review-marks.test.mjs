@@ -250,3 +250,21 @@ test('GitHub のレビュー判定が後から描画されたら、自前のマ�
 
   assert.equal(document.querySelector('.ghp-review-mark'), null);
 });
+
+test('拡張機能を再読み込みして古い content script が切り離されたら、もう動かない', async () => {
+  const { calls, pageFetch } = reviewServer({ 1: fx.reviewRequests('APPROVED') });
+  const { window, document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1)]),
+    pageFetch,
+  });
+  assert.equal(calls.length, 1);
+
+  // 切り離されると chrome.runtime.id が無くなり、API を呼ぶと "Extension context invalidated" になる
+  delete window.chrome.runtime.id;
+  window.history.pushState({}, '', `${LIST_URL}?q=is%3Aclosed`);
+  document.body.append(document.createElement('div'));
+  await settle();
+
+  assert.equal(calls.length, 1, '取得も描画もしないこと');
+});

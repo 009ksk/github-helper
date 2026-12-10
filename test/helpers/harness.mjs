@@ -79,7 +79,7 @@ export async function loadPage({ url, body, fetchImpl, pageFetch, settings = {} 
   };
 
   window.chrome = {
-    runtime: { getURL: (path) => path, sendMessage },
+    runtime: { id: 'test-extension', getURL: (path) => path, sendMessage },
     storage: {
       sync: {
         get: async (defaults) => ({ ...defaults, ...settings }),
