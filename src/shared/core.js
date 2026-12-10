@@ -6,7 +6,7 @@
  * 各ファイルを IIFE で包み、globalThis 上の 1 つのオブジェクトに
  * 機能ごとの名前空間をぶら下げて共有する。
  *
- * 参照は呼び出し時に解決されるので、読み込み順は main.js が最後であればよい。
+ * 参照は呼び出し時に解決されるので、読み込み順は src/content.js が最後であればよい。
  */
 (() => {
   'use strict';
@@ -14,6 +14,9 @@
   const GHP = (globalThis.GHP ||= {});
 
   GHP.EXT_NAME = 'GitHub Helper';
+
+  /** 各 usecase が { setting, run } を登録し、src/content.js が順に実行する */
+  GHP.usecases = [];
 
   /** ファイル表示ページに差し込むボタンの id */
   GHP.BTN_ID = 'ghp-preview-btn';
@@ -26,7 +29,7 @@
   GHP.MAX_CSS_IMPORT_DEPTH = 3;
 
   /** プレビューを描画する拡張機能ページ */
-  GHP.VIEWER_PAGE = 'src/viewer/viewer.html';
+  GHP.VIEWER_PAGE = 'src/usecases/html-preview/viewer/viewer.html';
 
   GHP.log = {
     debug: (...args) => console.debug(`[${GHP.EXT_NAME}]`, ...args),

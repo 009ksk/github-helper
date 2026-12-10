@@ -2,7 +2,7 @@
  * content script を jsdom 上で動かすための土台。
  *
  * - manifest.json に書かれた順で content script を連結する（実際の読み込み順と同じ）
- * - chrome.runtime.sendMessage は実際の background 実装（src/background/fetch.js）に繋ぐ
+ * - chrome.runtime.sendMessage は実際の background 実装（src/usecases/html-preview/background/fetch.js）に繋ぐ
  * - ネットワークは fetchImpl で差し替える
  */
 import fs from 'node:fs';
@@ -17,7 +17,7 @@ export const CONTENT_SRC = manifest.content_scripts[0].js
   .map((relative) => `//# ${relative}\n${readText(relative)}`)
   .join('\n;\n');
 
-const { fetchResource } = await import(new URL('src/background/fetch.js', ROOT));
+const { fetchResource } = await import(new URL('src/usecases/html-preview/background/fetch.js', ROOT));
 
 /** fetchImpl が返す Response 風オブジェクト */
 export function makeResponse(body, contentType = 'text/plain') {

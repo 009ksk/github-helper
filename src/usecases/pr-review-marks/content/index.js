@@ -113,8 +113,9 @@
     anchor.after(mark);
   }
 
-  GHP.prList = {
-    update() {
+  GHP.usecases.push({
+    setting: 'reviewMarks',
+    run() {
       if (!isListPage()) return;
       // 遷移のたびに取り直す（PR を承認して一覧に戻ったときに反映するため）
       if (location.href !== cachedHref) {
@@ -126,5 +127,5 @@
         stateOf(repo, number).then((state) => render(row, state));
       }
     },
-  };
+  });
 })();

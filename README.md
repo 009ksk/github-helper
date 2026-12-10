@@ -52,11 +52,13 @@ npm test
 
 jsdom 上に GitHub のページを再現し、`manifest.json` に書かれた順で content script を
 読み込んで動かす。ネットワークは差し替えるが、取得処理は実際の
-`src/background/fetch.js` をそのまま呼ぶ。
+`src/usecases/html-preview/background/fetch.js` をそのまま呼ぶ。
 
-- `test/blob-page.test.mjs` — ボタン生成、相対 / ルート相対パスの解決、private リポジトリ、取得漏れの警告
-- `test/diff-page.test.mjs` — 差分ページのファイル検出と挿入位置、重複防止
-- `test/head-ref.test.mjs` — PR の head ref をどこから取るか、失敗時のエラー内容
+- `test/html-preview/blob-page.test.mjs` — ボタン生成、相対 / ルート相対パスの解決、private リポジトリ、取得漏れの警告
+- `test/html-preview/diff-page.test.mjs` — 差分ページのファイル検出と挿入位置、重複防止
+- `test/html-preview/head-ref.test.mjs` — PR の head ref をどこから取るか、失敗時のエラー内容
+- `test/pr-review-marks/review-marks.test.mjs` — PR 一覧の承認マーク（Comfortable / Compact）
+- `test/popup.test.mjs` — 機能ごとの ON/OFF
 - `test/helpers/fixtures.mjs` — 実際の GitHub から採取した DOM 構造（架空のリポジトリ名に置換済み）
 
 GitHub の UI が変わってボタンが出なくなったときは、壊れたページの DOM を
@@ -64,40 +66,54 @@ GitHub の UI が変わってボタンが出なくなったときは、壊れた
 
 ## ファイル構成
 
+Chrome から呼ばれる入口（ハンドラ）を `src/` 直下に置き、機能は `src/usecases/` に 1 フォルダずつ置く。
+機能の中は、どこで動くか（content / background / viewer）でさらに分ける。
+
 ```
 manifest.json
 src/
-  background/      service worker（拡張機能オリジンでの取得）
-    service-worker.js  content script からの依頼を受ける窓口
-    fetch.js           取得本体（cookie の出し分け・サイズ上限・base64 化）
-    mime.js            拡張子からの MIME 推定
-  content/         github.com 上で動く。manifest に書いた順に読み込まれる
-    core.js            共有名前空間・定数・ログ
-    util.js            汎用ヘルパ（パス判定・並列実行など）
-    net.js             background への取得依頼
-    github.js          GitHub の URL 構造とページ種別の判定
-    refs.js            PR の head ref を探す（埋め込み JSON / SHA / ブランチ）
-    targets.js         取得先候補の組み立てと順次試行
-    fetcher.js         1 プレビュー分の取得・キャッシュ・URL 解決
-    rewrite-css.js     CSS の url() と @import を解決
-    rewrite-html.js    HTML 内の参照をすべてインライン化
-    preview.js         プレビューの組み立てとタブ起動
-    buttons.js         ボタンの生成
-    discover.js        差分ページ上のファイルと挿入位置の探索
-    main.js            エントリポイント・SPA 追従
-  viewer/          プレビューを表示する拡張機能ページ
-    viewer.html / viewer.js    ペイロードを受け取り sandbox に渡す
-    sandbox.html / sandbox.js  一意なオリジンで実際に HTML を描画する
-test/              jsdom 上で content script を動かす回帰テスト
+  content.js         content script のハンドラ。設定を読み、DOM の変化のたびに usecase を実行
+  service-worker.js  background のハンドラ。content script からの取得依頼を受ける
+  popup/             ツールバーのポップアップ（機能ごとの ON/OFF）
+  shared/
+    core.js            共有名前空間・定数・ログ・usecase の登録先
+    settings.js        機能ごとの ON/OFF（chrome.storage.sync）
+  usecases/
+    html-preview/      HTML ファイルのプレビュー
+      content/
+        util.js            汎用ヘルパ（パス判定・並列実行など）
+        net.js             background への取得依頼
+        github.js          GitHub の URL 構造とページ種別の判定
+        refs.js            PR の head ref を探す（埋め込み JSON / SHA / ブランチ）
+        targets.js         取得先候補の組み立てと順次試行
+        fetcher.js         1 プレビュー分の取得・キャッシュ・URL 解決
+        rewrite-css.js     CSS の url() と @import を解決
+        rewrite-html.js    HTML 内の参照をすべてインライン化
+        preview.js         プレビューの組み立てとタブ起動
+        buttons.js         ボタンの生成
+        discover.js        差分ページ上のファイルと挿入位置の探索
+        index.js           ボタンの差し込み（usecase として登録）
+      background/
+        fetch.js           取得本体（cookie の出し分け・サイズ上限・base64 化）
+        mime.js            拡張子からの MIME 推定
+      viewer/          プレビューを表示する拡張機能ページ
+        viewer.html / viewer.js    ペイロードを受け取り sandbox に渡す
+        sandbox.html / sandbox.js  一意なオリジンで実際に HTML を描画する
+    pr-review-marks/   PR 一覧の承認マーク
+      content/index.js     page_data/review_requests からレビュー状態を取って表示
+test/              usecase ごとのフォルダに、jsdom 上で content script を動かす回帰テスト
 ```
 
 content script は同じ isolated world で順に実行されるため、トップレベルの
 `const` / `let` はファイル間で衝突する。各ファイルを IIFE で包み、`globalThis.GHP`
 にぶら下げて共有している。参照は呼び出し時に解決されるので、読み込み順の制約は
-**`main.js` を最後に置くこと**だけ。
+**`shared/` を最初に、`src/content.js` を最後に置くこと**だけ。
+
+機能を足すときは `src/usecases/<名前>/content/index.js` で
+`GHP.usecases.push({ setting, run })` し、`settings.js` の既定値とポップアップに項目を足す。
 
 background は ESM（manifest の `"type": "module"`）なので `import` / `export` で分割している。
-`src/background/package.json` はテストを Node で走らせるときに ESM と認識させるためだけの
+`src/usecases/html-preview/background/package.json` はテストを Node で走らせるときに ESM と認識させるためだけの
 ファイルで、拡張機能の動作には関与しない。
 
 ## 取得先 URL の決め方
@@ -135,17 +151,17 @@ base ブランチも同じ形で並ぶので、head を先に試すよう順序�
 
 ```
 [github.com] content script
-     │ 1. 既存ボタンを複製して 👁 ボタンを挿入          (buttons / discover / main)
+     │ 1. 既存ボタンを複製して 👁 ボタンを挿入          (buttons / discover / index)
      │ 2. クリック → 先にビュータブを開く              (preview)
      │    ※ fetch を待ってから開くとポップアップブロックに掛かる
      │ 3. 取得先候補を順に試して HTML を取得            (targets → net → background)
      │ 4. CSS / JS / 画像 / フォントを再帰的に解決      (rewrite-html / rewrite-css)
      │ 5. chrome.storage.local にペイロードを保存
      ▼
-[chrome-extension://…/src/viewer/viewer.html]
+[chrome-extension://…/src/usecases/html-preview/viewer/viewer.html]
      │ 6. ペイロードを取り出して postMessage
      ▼
-[src/viewer/sandbox.html]（opaque origin / unsafe-inline 許可）
+[src/usecases/html-preview/viewer/sandbox.html]（opaque origin / unsafe-inline 許可）
        7. document.write でレンダリング
 ```
 

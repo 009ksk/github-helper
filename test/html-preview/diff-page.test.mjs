@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { loadPage, settle } from './helpers/harness.mjs';
-import * as fx from './helpers/fixtures.mjs';
+import { loadPage, settle } from '../helpers/harness.mjs';
+import * as fx from '../helpers/fixtures.mjs';
 
 const CHANGES_URL = `https://github.com/${fx.OWNER}/${fx.REPO}/pull/319/changes`;
 const buttons = (document) => [...document.querySelectorAll('.ghp-diff-preview-btn')];

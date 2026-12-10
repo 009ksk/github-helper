@@ -7,8 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { loadPage, notFound, settle } from './helpers/harness.mjs';
-import * as fx from './helpers/fixtures.mjs';
+import { loadPage, notFound, settle } from '../helpers/harness.mjs';
+import * as fx from '../helpers/fixtures.mjs';
 
 const LIST_URL = `https://github.com/${fx.OWNER}/${fx.REPO}/pulls`;
 

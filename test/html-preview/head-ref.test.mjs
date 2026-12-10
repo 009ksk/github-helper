@@ -10,8 +10,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { loadPage, click, triedUrls } from './helpers/harness.mjs';
-import * as fx from './helpers/fixtures.mjs';
+import { loadPage, click, triedUrls } from '../helpers/harness.mjs';
+import * as fx from '../helpers/fixtures.mjs';
 
 const CHANGES_URL = `https://github.com/${fx.OWNER}/${fx.REPO}/pull/319/changes`;
 const HTML = '<html><head><title>導入ガイド</title></head><body>ok</body></html>';

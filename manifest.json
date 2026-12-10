@@ -15,7 +15,7 @@
     "default_popup": "src/popup/popup.html"
   },
   "background": {
-    "service_worker": "src/background/service-worker.js",
+    "service_worker": "src/service-worker.js",
     "type": "module"
   },
   "content_scripts": [
@@ -23,37 +23,38 @@
       "matches": ["https://github.com/*"],
       "run_at": "document_idle",
       "js": [
-        "src/content/core.js",
-        "src/content/settings.js",
-        "src/content/util.js",
-        "src/content/net.js",
-        "src/content/github.js",
-        "src/content/refs.js",
-        "src/content/targets.js",
-        "src/content/fetcher.js",
-        "src/content/rewrite-css.js",
-        "src/content/rewrite-html.js",
-        "src/content/preview.js",
-        "src/content/buttons.js",
-        "src/content/discover.js",
-        "src/content/pr-list.js",
-        "src/content/main.js"
+        "src/shared/core.js",
+        "src/shared/settings.js",
+        "src/usecases/html-preview/content/util.js",
+        "src/usecases/html-preview/content/net.js",
+        "src/usecases/html-preview/content/github.js",
+        "src/usecases/html-preview/content/refs.js",
+        "src/usecases/html-preview/content/targets.js",
+        "src/usecases/html-preview/content/fetcher.js",
+        "src/usecases/html-preview/content/rewrite-css.js",
+        "src/usecases/html-preview/content/rewrite-html.js",
+        "src/usecases/html-preview/content/preview.js",
+        "src/usecases/html-preview/content/buttons.js",
+        "src/usecases/html-preview/content/discover.js",
+        "src/usecases/html-preview/content/index.js",
+        "src/usecases/pr-review-marks/content/index.js",
+        "src/content.js"
       ]
     }
   ],
   "web_accessible_resources": [
     {
       "resources": [
-        "src/viewer/viewer.html",
-        "src/viewer/viewer.js",
-        "src/viewer/sandbox.html",
-        "src/viewer/sandbox.js"
+        "src/usecases/html-preview/viewer/viewer.html",
+        "src/usecases/html-preview/viewer/viewer.js",
+        "src/usecases/html-preview/viewer/sandbox.html",
+        "src/usecases/html-preview/viewer/sandbox.js"
       ],
       "matches": ["https://github.com/*"]
     }
   ],
   "sandbox": {
-    "pages": ["src/viewer/sandbox.html"]
+    "pages": ["src/usecases/html-preview/viewer/sandbox.html"]
   },
   "content_security_policy": {
     "sandbox": "sandbox allow-scripts allow-forms allow-modals allow-popups allow-downloads allow-pointer-lock; script-src 'self' 'unsafe-inline' 'unsafe-eval'; child-src 'self' blob: data:;"

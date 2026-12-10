@@ -1,6 +1,5 @@
 /**
- * エントリポイント。ボタンの差し込みと、SPA 遷移への追従。
- * content_scripts の最後に読み込む。
+ * HTML プレビュー: ファイル表示ページと PR の差分ページにプレビューボタンを差し込む。
  */
 (() => {
   'use strict';
@@ -53,35 +52,11 @@
     }
   }
 
-  // MutationObserver は自分自身の DOM 変更でも発火するため、
-  // requestAnimationFrame でまとめて 1 回だけ実行する（無限ループ防止）。
-  let scheduled = false;
-  function schedule() {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
-      try {
-        if (GHP.settings.enabled('preview')) {
-          addBlobButton();
-          addDiffButtons();
-        }
-        if (GHP.settings.enabled('reviewMarks')) GHP.prList.update();
-      } catch (err) {
-        GHP.log.error(err);
-      }
-    });
-  }
-
-  GHP.settings.load().then(schedule);
-  GHP.settings.onChange(schedule);
-  new MutationObserver(schedule).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
+  GHP.usecases.push({
+    setting: 'preview',
+    run() {
+      addBlobButton();
+      addDiffButtons();
+    },
   });
-
-  // GitHub の SPA 遷移（Turbo / React Router）にも追従する
-  for (const event of ['pjax:end', 'turbo:render', 'turbo:load', 'popstate']) {
-    window.addEventListener(event, schedule);
-  }
 })();

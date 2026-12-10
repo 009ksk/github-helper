@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { loadPage, click, serveFiles, triedUrls } from './helpers/harness.mjs';
-import * as fx from './helpers/fixtures.mjs';
+import { loadPage, click, serveFiles, triedUrls } from '../helpers/harness.mjs';
+import * as fx from '../helpers/fixtures.mjs';
 
 const blobUrl = (ref, path) =>
   `https://github.com/${fx.OWNER}/${fx.REPO}/blob/${ref}/` +
