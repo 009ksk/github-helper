@@ -17,13 +17,17 @@ async function openPopup(saved) {
   window.chrome = {
     runtime: { openOptionsPage: () => opened.push('options') },
     storage: {
+      onChanged: { addListener: () => {} },
       sync: {
         get: async (defaults) => ({ ...defaults, ...stored }),
         set: async (items) => Object.assign(stored, items),
       },
     },
   };
-  window.eval(readText('src/popup/popup.js'));
+  // popup.html に書かれた順に読み込む（共有の設定モジュールも含む）
+  for (const script of window.document.querySelectorAll('script[src]')) {
+    window.eval(readText(new URL(script.getAttribute('src'), new URL('src/popup/', ROOT)).pathname.slice(new URL(ROOT).pathname.length)));
+  }
   await settle();
   return { document: window.document, window, stored, opened };
 }

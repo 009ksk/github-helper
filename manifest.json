@@ -51,6 +51,8 @@
         "src/usecases/html-preview/content/buttons.js",
         "src/usecases/html-preview/content/discover.js",
         "src/usecases/html-preview/content/index.js",
+        "src/usecases/pr-review-marks/content/review-state.js",
+        "src/usecases/pr-review-marks/content/marks.js",
         "src/usecases/pr-review-marks/content/index.js",
         "src/content.js"
       ]

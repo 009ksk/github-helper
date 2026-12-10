@@ -71,13 +71,15 @@ Chrome から呼ばれる入口（ハンドラ）を `src/` 直下に置き、�
 
 ```
 manifest.json
+icons/               拡張機能のアイコン（icon.svg から各サイズの PNG を書き出し）
 src/
   content.js         content script のハンドラ。設定を読み、DOM の変化のたびに usecase を実行
   service-worker.js  background のハンドラ。content script からの取得依頼を受ける
   popup/             ツールバーのポップアップ（機能ごとの ON/OFF）
+  options/           説明ページ（拡張機能のオプションページ）
   shared/
     core.js            共有名前空間・定数・ログ・usecase の登録先
-    settings.js        機能ごとの ON/OFF（chrome.storage.sync）
+    settings.js        機能ごとの ON/OFF（chrome.storage.sync）。ポップアップからも読む
   usecases/
     html-preview/      HTML ファイルのプレビュー
       content/
@@ -100,7 +102,10 @@ src/
         viewer.html / viewer.js    ペイロードを受け取り sandbox に渡す
         sandbox.html / sandbox.js  一意なオリジンで実際に HTML を描画する
     pr-review-marks/   PR 一覧の承認マーク
-      content/index.js     page_data/review_requests からレビュー状態を取って表示
+      content/
+        review-state.js    PR ごとのレビュー状態（page_data/review_requests）の取得とキャッシュ
+        marks.js           一覧の行の読み取りとマークの描画
+        index.js           実行の流れ（usecase として登録）
 test/              usecase ごとのフォルダに、jsdom 上で content script を動かす回帰テスト
 ```
 

@@ -1,5 +1,5 @@
 /**
- * 機能ごとの ON/OFF。ポップアップが chrome.storage.sync に保存する。
+ * 機能ごとの ON/OFF（chrome.storage.sync）。content script とポップアップの両方から読み込む。
  */
 (() => {
   'use strict';
@@ -10,8 +10,6 @@
   let values = { ...DEFAULTS };
 
   GHP.settings = {
-    DEFAULTS,
-
     async load() {
       try {
         values = { ...DEFAULTS, ...(await chrome.storage.sync.get(DEFAULTS)) };
@@ -20,14 +18,19 @@
       }
     },
 
-    /** @param {(changedKeys: string[]) => void} callback */
+    set(name, value) {
+      values[name] = value;
+      return chrome.storage.sync.set({ [name]: value });
+    },
+
+    /** @param {() => void} callback */
     onChange(callback) {
       chrome.storage.onChanged.addListener((changes, area) => {
         if (area !== 'sync') return;
         for (const [key, { newValue }] of Object.entries(changes)) {
           if (key in DEFAULTS) values[key] = newValue ?? DEFAULTS[key];
         }
-        callback(Object.keys(changes));
+        callback();
       });
     },
 
