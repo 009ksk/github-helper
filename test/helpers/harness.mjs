@@ -55,10 +55,11 @@ export function serveFiles(root, files) {
  *
  * @param {{url: string, body: string, fetchImpl?: (url: string) => object, pageFetch?: (url: string, options?: object) => object}} options
  *   pageFetch は content script が background を通さず直接呼ぶ window.fetch
+ *   settings は chrome.storage.sync に保存済みの機能の ON/OFF
  * @returns {Promise<{window, document, tried: [string, string][], state: {payload: ?object}}>}
  *   tried には [URL, credentials] が取得順に入る
  */
-export async function loadPage({ url, body, fetchImpl, pageFetch }) {
+export async function loadPage({ url, body, fetchImpl, pageFetch, settings = {} }) {
   const tried = [];
   const dom = new JSDOM(`<!DOCTYPE html><body>${body}</body>`, {
     url,
@@ -80,6 +81,10 @@ export async function loadPage({ url, body, fetchImpl, pageFetch }) {
   window.chrome = {
     runtime: { getURL: (path) => path, sendMessage },
     storage: {
+      sync: {
+        get: async (defaults) => ({ ...defaults, ...settings }),
+      },
+      onChanged: { addListener: () => {} },
       local: {
         set: async (items) => {
           state.payload = Object.values(items)[0];

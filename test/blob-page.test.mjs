@@ -127,3 +127,12 @@ test('取得できなかったリソースは警告として残し、元の URL 
   assert.match(state.payload.warnings[0], /missing\.png/);
   assert.match(state.payload.html, /src="https:\/\/raw\.githubusercontent\.com\/.+missing\.png"/);
 });
+
+test('プレビューを OFF にしたらボタンを出さない', async () => {
+  const { document } = await loadPage({
+    url: blobUrl('main', fx.HTML_PATH),
+    body: fx.blobToolbar(),
+    settings: { preview: false },
+  });
+  assert.equal(document.getElementById('ghp-preview-btn'), null);
+});

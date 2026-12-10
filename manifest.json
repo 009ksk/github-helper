@@ -10,6 +10,10 @@
     "https://media.githubusercontent.com/*",
     "https://objects.githubusercontent.com/*"
   ],
+  "action": {
+    "default_title": "GitHub Helper",
+    "default_popup": "src/popup/popup.html"
+  },
   "background": {
     "service_worker": "src/background/service-worker.js",
     "type": "module"
@@ -20,6 +24,7 @@
       "run_at": "document_idle",
       "js": [
         "src/content/core.js",
+        "src/content/settings.js",
         "src/content/util.js",
         "src/content/net.js",
         "src/content/github.js",

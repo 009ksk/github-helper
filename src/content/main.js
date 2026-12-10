@@ -62,16 +62,19 @@
     requestAnimationFrame(() => {
       scheduled = false;
       try {
-        addBlobButton();
-        addDiffButtons();
-        GHP.prList.update();
+        if (GHP.settings.enabled('preview')) {
+          addBlobButton();
+          addDiffButtons();
+        }
+        if (GHP.settings.enabled('reviewMarks')) GHP.prList.update();
       } catch (err) {
         GHP.log.error(err);
       }
     });
   }
 
-  schedule();
+  GHP.settings.load().then(schedule);
+  GHP.settings.onChange(schedule);
   new MutationObserver(schedule).observe(document.documentElement, {
     childList: true,
     subtree: true,

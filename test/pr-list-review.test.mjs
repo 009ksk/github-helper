@@ -161,3 +161,16 @@ test('SPA 遷移で一覧に戻ったら取り直し、その間に付いた承�
   assert.equal(calls.length, 2);
   assert.ok(document.querySelector('.ghp-review-mark[data-state="approved"]'));
 });
+
+test('承認マークを OFF にしたら、取得もマークもしない', async () => {
+  const { calls, pageFetch } = reviewServer({ 1: fx.reviewRequests('APPROVED') });
+  const { document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1, 'Changes requested')]),
+    pageFetch,
+    settings: { reviewMarks: false },
+  });
+
+  assert.equal(calls.length, 0);
+  assert.equal(document.querySelector('.ghp-review-mark, .ghp-review-dot'), null);
+});
