@@ -88,13 +88,26 @@
   }
 
   function render(row, state) {
-    if (state !== 'approved' || row.querySelector(`.${MARK_CLASS}`)) return;
+    const compactCell = row.querySelector('[class*="metadataReview"]');
+    const anchor = row.querySelector('[data-testid="timestamp-container"]');
+    const placed = compactCell
+      ? compactCell.querySelector(`.${MARK_CLASS}`)
+      : anchor?.nextElementSibling?.classList.contains(MARK_CLASS);
+    if (state === 'approved' && placed) return;
+
+    // 表示密度の切り替えなどで React が li を使い回すと、前の表示用のマークが残る
+    for (const old of row.querySelectorAll(`.${MARK_CLASS}`)) {
+      if (old.parentElement.matches('[class*="metadataReview"]')) {
+        old.parentElement.style.fontSize = '';
+      }
+      old.remove();
+    }
+    if (state !== 'approved') return;
 
     const mark = document.createElement('span');
     mark.className = MARK_CLASS;
     mark.dataset.state = state;
 
-    const compactCell = row.querySelector('[class*="metadataReview"]');
     if (compactCell) {
       mark.append(checkCircleIcon());
       mark.title = 'Approved';
@@ -106,7 +119,6 @@
       return;
     }
 
-    const anchor = row.querySelector('[data-testid="timestamp-container"]');
     if (!anchor) return;
     mark.style.marginLeft = '4px';
     mark.append('·', createDot(SUCCESS), 'Approved');
@@ -116,7 +128,11 @@
   GHP.usecases.push({
     setting: 'reviewMarks',
     run() {
-      if (!isListPage()) return;
+      if (!isListPage()) {
+        // PR ページで承認して同じ一覧 URL に戻ったときも取り直すため
+        cachedHref = null;
+        return;
+      }
       // 遷移のたびに取り直す（PR を承認して一覧に戻ったときに反映するため）
       if (location.href !== cachedHref) {
         cache.clear();

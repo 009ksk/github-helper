@@ -174,3 +174,47 @@ test('承認マークを OFF にしたら、取得もマークもしない', asy
   assert.equal(calls.length, 0);
   assert.equal(document.querySelector('.ghp-review-mark, .ghp-review-dot'), null);
 });
+
+test('PR ページで承認してから同じ一覧 URL に戻ったら、取り直して反映する', async () => {
+  const reviews = { 1: fx.reviewRequests('COMMENTED') };
+  const { calls, pageFetch } = reviewServer(reviews);
+  const { window, document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1)]),
+    pageFetch,
+  });
+
+  window.history.pushState({}, '', `https://github.com/${fx.OWNER}/${fx.REPO}/pull/1`);
+  document.body.append(document.createElement('div'));
+  await settle();
+
+  reviews[1] = fx.reviewRequests('APPROVED');
+  window.history.pushState({}, '', LIST_URL);
+  document.body.append(document.createElement('div'));
+  await settle();
+
+  assert.equal(calls.length, 2);
+  assert.ok(document.querySelector('.ghp-review-mark[data-state="approved"]'));
+});
+
+test('表示密度を切り替えて行の要素が使い回されても、新しい表示にマークを付け直す', async () => {
+  const { pageFetch } = reviewServer({ 1: fx.reviewRequests('APPROVED') });
+  const { document } = await loadPage({
+    url: LIST_URL,
+    body: fx.prList([fx.prRowComfortable(1)]),
+    pageFetch,
+  });
+  assert.ok(document.querySelector('.ghp-review-mark'));
+
+  // React は li を残したまま中身だけ Compact の構造に差し替える。古いマークは li に残る
+  const li = document.querySelector('li');
+  const compact = new document.defaultView.DOMParser()
+    .parseFromString(fx.prRowCompact(1), 'text/html')
+    .querySelector('[class*="metadataContainer"]');
+  li.append(compact);
+  await settle();
+
+  const cell = document.querySelector('[class*="metadataReview"]');
+  assert.ok(cell.querySelector('.ghp-review-mark'), 'Compact のレビュー列にマークが付くこと');
+  assert.equal(document.querySelectorAll('.ghp-review-mark').length, 1, '古いマークは残さないこと');
+});
